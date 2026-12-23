@@ -32,4 +32,3 @@ const Component = ({ prop1 = defaultProp1, prop2 = defaultProp2 }) => {
 ```
 
 ## Updates in parallel
-

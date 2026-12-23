@@ -7,11 +7,11 @@ So you will add class for that. And so on, and so on
 Solution
 
 ```jsx
-import { useState, useEffect } from "react";
-import ReactDOM from "react-dom";
+import { useState, useEffect } from 'react';
+import ReactDOM from 'react-dom';
 
 const Portal = ({ children }) => {
-  const [container] = useState(() => document.createElement("div"));
+  const [container] = useState(() => document.createElement('div'));
 
   useEffect(() => {
     document.body.appendChild(container);
@@ -55,4 +55,3 @@ const Demo = () => {
   );
 };
 ```
-

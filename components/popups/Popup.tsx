@@ -2,7 +2,7 @@ import React, { useLayoutEffect, useRef, useState } from 'react';
 import useOnClickOutside from 'use-onclickoutside';
 import type { AlignType } from 'use-rects';
 
-import Portal from '../Portal';
+import Portal from './Portal';
 import { usePopupPosition } from '@hooks';
 import {
   needsClose,

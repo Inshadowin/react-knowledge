@@ -1,4 +1,4 @@
-import Portal from '../Portal';
+import Portal from './Portal';
 import { CloseButton } from '../CloseButton';
 import { useKeyPressed } from '@hooks';
 
@@ -41,10 +41,7 @@ export const Drawer = ({
           >
             {title}
           </h2>
-          <CloseButton
-            ariaLabel="Close panel"
-            onClick={onClose}
-          />
+          <CloseButton ariaLabel="Close panel" onClick={onClose} />
         </header>
         <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
       </section>

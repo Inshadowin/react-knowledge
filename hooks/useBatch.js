@@ -1,4 +1,4 @@
-import { useMemo, useRef } from "react";
+import { useMemo, useRef } from 'react';
 
 const performBatch = (arr, size) => {
   const batches = [];

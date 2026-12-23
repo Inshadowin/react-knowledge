@@ -34,7 +34,7 @@ Yes, this "useless" thing for React.createContext
 
 ```tsx
 const AppContext = React.createContext<AppContextType>({
-  loginPopupMode: "login",
+  loginPopupMode: 'login',
   loginPopupVisible: false,
 
   onSetToLoginMode: () => void 0,
@@ -90,7 +90,7 @@ const FakeUserProvider = ({ children }) => (
 ); // Provide some fake data that you want to override manually. Use your imagination
 
 const UserProvider =
-  process.ENV === "TEST" ? FakeUserProvider : RealUserProvider;
+  process.ENV === 'TEST' ? FakeUserProvider : RealUserProvider;
 export default UserProvider;
 ```
 
@@ -201,10 +201,10 @@ export const AppAuthStateContext = React.createContext({});
 export const AppAuthApiContext = React.createContext({});
 
 const AppAuthProvider = ({ children }) => {
-  const [value, setValue] = useState({ authState: "logged_in" });
+  const [value, setValue] = useState({ authState: 'logged_in' });
 
   const logout = useCallaback(() => {
-    setValue(v => ({ ...v, authState: "logged_out" }));
+    setValue(v => ({ ...v, authState: 'logged_out' }));
   }, []);
 
   const apiValue = useMemo(() => ({ logout }), [logout]);
@@ -257,4 +257,3 @@ const ViewGeometryContextProvider = ({ children }) => {
 
 So in your child components you will check if `setValue` is provided. And if not - that means you have `view-only` mode. Pretty useful.
 All your base-components will be re-used and you just need to wrap them in correct provider
-

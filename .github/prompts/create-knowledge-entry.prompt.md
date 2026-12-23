@@ -1,7 +1,7 @@
 ---
 name: create-knowledge-entry
 description: Create a React knowledge note and link it in the knowledge index.
-argument-hint: "Title, category, summary, and optional example component paths"
+argument-hint: 'Title, category, summary, and optional example component paths'
 ---
 
 Create a new linked entry in this repository's knowledge base.

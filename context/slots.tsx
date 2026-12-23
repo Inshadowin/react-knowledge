@@ -1,25 +1,24 @@
-import React from "react";
+import React from 'react';
 
-type ValuesMapType = { [x in string]: React.ReactNode };
+type EntryType<T = React.ReactNode> = { id: string; node: T };
+type ValuesType = EntryType<React.ReactNode>[];
 type RegisterType = (node: React.ReactNode) => () => void;
 
-type SlotContextProviderProps = {
-  children: React.ReactNode;
-};
+type SlotContextProviderProps = { children: React.ReactNode };
 
 const defaultRegister: RegisterType = () => () => void 0;
 
 export const createSlotContext = (name: string) => {
-  const valuesContext = React.createContext<ValuesMapType>({});
+  const valuesContext = React.createContext<ValuesType>([]);
   const registerContext = React.createContext<RegisterType>(defaultRegister);
 
   const useSlots = () => {
     const valuesMap = React.useContext(valuesContext);
-    if (!Object.keys(valuesMap).length) return null;
+    if (!valuesMap.length) return null;
 
     return (
       <>
-        {Object.entries(valuesMap).map(([id, node]) => (
+        {valuesMap.map(({ id, node }) => (
           <React.Fragment key={id}>{node}</React.Fragment>
         ))}
       </>
@@ -27,13 +26,13 @@ export const createSlotContext = (name: string) => {
   };
 
   const Provider: React.FC<SlotContextProviderProps> = ({ children }) => {
-    const [valuesMap, setValuesMap] = React.useState<ValuesMapType>({});
+    const [valuesMap, setValuesMap] = React.useState<ValuesType>([]);
     const register = React.useCallback((node: React.ReactNode) => {
       const uuid = crypto.randomUUID();
-      setValuesMap(old => ({ ...old, [uuid]: node }));
+      setValuesMap(old => [...old, { id: uuid, node }]);
 
       return () => {
-        setValuesMap(({ [uuid]: _v, ...old }) => old);
+        setValuesMap(old => old.filter(entry => entry.id !== uuid));
       };
     }, []);
 
@@ -60,7 +59,7 @@ export const createSlotContext = (name: string) => {
   };
 
   const withSlotContext = <P extends {} = {}>(
-    Component: React.ComponentType<P>,
+    Component: React.ComponentType<P>
   ) => {
     const MemoizedComponent = React.memo(Component);
     const WrappedComponent: React.FC<P> = (props: P) => {
@@ -71,7 +70,7 @@ export const createSlotContext = (name: string) => {
       );
     };
 
-    WrappedComponent.displayName = `${Component.displayName || "Component"}With${displayName}`;
+    WrappedComponent.displayName = `${Component.displayName || 'Component'}With${displayName}`;
 
     return WrappedComponent;
   };

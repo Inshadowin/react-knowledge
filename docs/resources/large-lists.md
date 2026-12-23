@@ -31,7 +31,7 @@ Also you need `VirtualElement` of some sort
 ```jsx
 const VirtualElement = ({
   children,
-  as: As = "div",
+  as: As = 'div',
   placeholder = <Skeleton />,
 }) => {
   const ref = useRef(null);
@@ -124,4 +124,3 @@ const ListTemplate = ({ items, batchSize = 50, ...eachItemProps }) => {
 The issue here is that `batch` will re-create all batches if anything changes. So you most likely you need to create a way to track changes and know what batch was affected. Not an easy task if you have dynamic items. If you don't and this is just a display - don't bother. You can find example for such useBatch here. You can optimize it more, but I've made code readable so you get the idea there
 
 Note that most likely it will be an overkill, and re-batching will be slower than actually running all of the items memoized render. I'll get some benchmarks, but again it depends on what type of list you need
-
