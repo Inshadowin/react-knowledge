@@ -1,32 +1,20 @@
 import React from "react";
 
-type SlotContextValueType = {
-  valuesMap: { [x in string]: React.ReactNode };
-  register: (node: React.ReactNode) => () => void;
-};
-
-type ValuesMapType = SlotContextValueType["valuesMap"];
+type ValuesMapType = { [x in string]: React.ReactNode };
+type RegisterType = (node: React.ReactNode) => () => void;
 
 type SlotContextProviderProps = {
   children: React.ReactNode;
 };
 
-const defaultValue: SlotContextValueType = {
-  valuesMap: {},
-  register: () => () => void 0,
-};
+const defaultRegister: RegisterType = () => () => void 0;
 
-/**
- * function creates a slot context with a given name. It returns an object containing the Portal component, the withSlotContext HOC, and the useSlots hook.
- * this allows to propagate nodes from children to the parent component without a need to lif the state up.
- * @param name {string} - the name of the slot context, used for display purposes.
- * @returns { Portal: React.FC<{ children: React.ReactNode }>, withSlotContext: <P extends {} = {}>(Component: React.ComponentType<P>) => React.FC<P>, useSlots: () => React.ReactNode | null }
- */
 export const createSlotContext = (name: string) => {
-  const context = React.createContext<SlotContextValueType>(defaultValue);
+  const valuesContext = React.createContext<ValuesMapType>({});
+  const registerContext = React.createContext<RegisterType>(defaultRegister);
 
   const useSlots = () => {
-    const { valuesMap } = React.useContext(context);
+    const valuesMap = React.useContext(valuesContext);
     if (!Object.keys(valuesMap).length) return null;
 
     return (
@@ -48,19 +36,21 @@ export const createSlotContext = (name: string) => {
         setValuesMap(({ [uuid]: _v, ...old }) => old);
       };
     }, []);
-    const value = React.useMemo(
-      () => ({ valuesMap, register }),
-      [valuesMap, register],
-    );
 
-    return <context.Provider value={value}>{children}</context.Provider>;
+    return (
+      <registerContext.Provider value={register}>
+        <valuesContext.Provider value={valuesMap}>
+          {children}
+        </valuesContext.Provider>
+      </registerContext.Provider>
+    );
   };
 
   const displayName = `${name}SlotProvider`;
   Provider.displayName = displayName;
 
   const Portal: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-    const { register } = React.useContext(context);
+    const register = React.useContext(registerContext);
 
     React.useEffect(() => {
       return register(children);
@@ -72,10 +62,11 @@ export const createSlotContext = (name: string) => {
   const withSlotContext = <P extends {} = {}>(
     Component: React.ComponentType<P>,
   ) => {
+    const MemoizedComponent = React.memo(Component);
     const WrappedComponent: React.FC<P> = (props: P) => {
       return (
         <Provider>
-          <Component {...props} />
+          <MemoizedComponent {...props} />
         </Provider>
       );
     };
