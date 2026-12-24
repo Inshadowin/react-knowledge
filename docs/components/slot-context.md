@@ -15,3 +15,5 @@ Using `children` prop means "fresh" JSX might re-trigger registration event as i
 Memoize child components, so they don't render when they don't change and trigger feedback loop
 
 Source: [`context/slots.tsx`](../../context/slots.tsx).
+
+Package Example: [`react-slots`](https://github.com/Inshadowin/react-slots/tree/main)
