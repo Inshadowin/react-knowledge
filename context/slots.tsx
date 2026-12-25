@@ -13,12 +13,12 @@ export const createSlotContext = (name: string) => {
   const registerContext = React.createContext<RegisterType>(defaultRegister);
 
   const useSlots = () => {
-    const valuesMap = React.useContext(valuesContext);
-    if (!valuesMap.length) return null;
+    const values = React.useContext(valuesContext);
+    if (!values?.length) return null;
 
     return (
       <>
-        {valuesMap.map(({ id, node }) => (
+        {values.map(({ id, node }) => (
           <React.Fragment key={id}>{node}</React.Fragment>
         ))}
       </>
@@ -26,19 +26,19 @@ export const createSlotContext = (name: string) => {
   };
 
   const Provider: React.FC<SlotContextProviderProps> = ({ children }) => {
-    const [valuesMap, setValuesMap] = React.useState<ValuesType>([]);
+    const [values, setValues] = React.useState<ValuesType>([]);
     const register = React.useCallback((node: React.ReactNode) => {
       const uuid = crypto.randomUUID();
-      setValuesMap(old => [...old, { id: uuid, node }]);
+      setValues(old => [...old, { id: uuid, node }]);
 
       return () => {
-        setValuesMap(old => old.filter(entry => entry.id !== uuid));
+        setValues(old => old.filter(entry => entry.id !== uuid));
       };
     }, []);
 
     return (
       <registerContext.Provider value={register}>
-        <valuesContext.Provider value={valuesMap}>
+        <valuesContext.Provider value={values}>
           {children}
         </valuesContext.Provider>
       </registerContext.Provider>

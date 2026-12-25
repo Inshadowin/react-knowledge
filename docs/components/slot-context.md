@@ -17,3 +17,116 @@ used in the provider's subtree.
 Source: [`context/slots.tsx`](../../context/slots.tsx).
 
 Package Example: [`react-slots`](https://github.com/Inshadowin/react-slots/tree/main)
+
+## Usage examples
+
+### Dynamic Title
+
+Use this context approach to be able to dynamically set page title:
+
+- in the tab title
+- in the layout
+- any other place you feel like it
+
+Have `<DynamicTitle title="Dashboard" />` as a component
+
+```tsx
+const ctx = createSlotContext('Title');
+
+type DynamicTitleProps = {
+  title: React.ReactNode;
+};
+const DynamicTitle: React.FC<DynamicTitleProps> = ({ title }) => {
+  return <ctx.Portal>{title}</ctx.Portal>;
+};
+
+const App = () => {
+  const values = ctx.useSlots();
+
+  return (
+    <Layout>
+      <Header>{values.at(-1) || 'Default Title'}</Header>
+      <Content />
+    </Layout>
+  );
+};
+```
+
+This way your pages can render `<DynamicTitle />` and know that latest component will propagate the title
+Once that component is unmounted - it restores prev title in the tree
+
+### Menu Bar
+
+This allows you to collect `Actions` from all sub-components into one panel
+
+- create context for actions
+- create component that renders `Actions`
+- create `ActionsPortal` components that are aware of the context
+
+```tsx
+const ctx = createSlotContext('Actions');
+
+type ButtonProps = {
+  label: string;
+  // other props
+};
+// This component needs to cover all of the needs for buttons/links (maybe other action types)
+const Button: React.FC<ButtonProps> = ({ label, ...rest }) => {
+  return <button {...rest}>{label}</button>;
+};
+
+type ActionsProps = { buttons: ButtonProps[] };
+
+// your specific layout of the buttons
+const Buttons: React.FC<ActionsProps> = ({ buttons: initialButtons }) => {
+  // useSecurity - actions can be permission/feature enabled. this must be hook that checks allowed actions
+  const buttons = useSecurity(initialButtons);
+
+  return 'Buttons';
+};
+
+const ActionsBar = ctx.withSlotContext(
+  ({ buttons: initialButtons }: ActionsProps) => {
+    const contextButtons = ctx.useSlots();
+    const buttons = [...initialButtons, ...contextButtons];
+
+    return <Buttons buttons={buttons} />;
+  }
+);
+
+// same interface - but it sends buttons into first context provider
+const ActionsPortal: React.FC<ActionsProps> = ({ buttons }) => {
+  return <ctx.Portal>{buttons}</ctx.Portal>;
+};
+```
+
+Details of the implementation:
+
+- `ActionsProps` type is re-used by three components. This keeps them in sync
+- Clear separation of the concerns: template for render, provider that uses template and portal that injects
+- You can have have more complex `ActionsPortal` that can check if it's even in context. if not - just do render inline
+
+```tsx
+const Actions: React.FC<ActionsProps> = ({ buttons }) => {
+  // implement this check yourself - depending of exact implementation of default Context values
+  const isInContext = ctx.useIsInContext();
+
+  return isInContext ? (
+    <ctx.Portal>{buttons}</ctx.Portal>
+  ) : (
+    <Buttons buttons={buttons} />
+  );
+};
+```
+
+### Modals
+
+### General
+
+Treat this pattern as a way to abstract "UI" part of the components. Not every components needs to result
+in HTML. Not every component needs to be aware about other components. Not every component needs state-lift
+Treat this as a way to gather data from the tree into one stack
+
+This doesn't replace Node-portals. Portals are good when you are working with actual HTMLNode's that store their refs
+If you need to be 100% sure that EVERY component (see [Limitations](##Limitations)) renders 100% the same way but in specific HTMLNode -
+create context that provides ref to such container and use `React.createPortal` instead
