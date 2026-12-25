@@ -163,7 +163,61 @@ const DeleteAccountDialog = () => (
 );
 ```
 
-Also if your modal is a wizzard - each step can provide it's own unique buttons only for that step
+If your modal is a wizard, each step can provide its own buttons, shown only for that step (can also use Wizzard: https://www.npmjs.com/package/react-wizzard-light):
+
+```tsx
+type DetailsStepProps = { onNext: () => void };
+
+const DetailsStep: React.FC<DetailsStepProps> = ({ onNext }) => (
+  <>
+    <p>Enter the account details.</p>
+    <ModalFooter>
+      <button onClick={onNext}>Continue</button>
+    </ModalFooter>
+  </>
+);
+
+type ConfirmationStepProps = {
+  onBack: () => void;
+  onComplete: () => void;
+};
+
+const ConfirmationStep: React.FC<ConfirmationStepProps> = ({
+  onBack,
+  onComplete,
+}) => (
+  <>
+    <p>Review the account details.</p>
+    <ModalFooter>
+      <button onClick={onBack}>Back</button>
+      <button onClick={onComplete}>Create account</button>
+    </ModalFooter>
+  </>
+);
+
+type AccountWizardProps = { onComplete: () => void };
+
+const AccountWizard: React.FC<AccountWizardProps> = ({ onComplete }) => {
+  const [step, setStep] = React.useState<'details' | 'confirmation'>('details');
+
+  return step === 'details' ? (
+    <DetailsStep onNext={() => setStep('confirmation')} />
+  ) : (
+    <ConfirmationStep
+      onBack={() => setStep('details')}
+      onComplete={onComplete}
+    />
+  );
+};
+
+const AccountWizardDialog: React.FC<AccountWizardProps> = props => (
+  <Modal>
+    <AccountWizard {...props} />
+  </Modal>
+);
+```
+
+This way `AccountWizard` doesn't even know about Modal itself or any buttons that it must provide
 
 ### General
 
