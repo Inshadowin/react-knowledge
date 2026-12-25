@@ -11,8 +11,8 @@ used in the provider's subtree.
 
 ## Limitations
 
-Using `children` prop means "fresh" JSX might re-trigger registration event as it's a new object.
-Memoize child components, so they don't render when they don't change and trigger feedback loop
+- potential feedback loop if you double-connect components
+- `useContext` in the `children` of `Portal` might not work, as `children` are propagated to the top
 
 Source: [`context/slots.tsx`](../../context/slots.tsx).
 
