@@ -121,6 +121,50 @@ const Actions: React.FC<ActionsProps> = ({ buttons }) => {
 
 ### Modals
 
+Let a modal's content components contribute buttons to the modal's shared footer:
+
+```tsx
+const modalSlots = createSlotContext('Modal');
+
+type ModalProps = { children: React.ReactNode };
+
+const Modal = modalSlots.withSlotContext<ModalProps>(({ children }) => {
+  const footerButtons = modalSlots.useSlots();
+
+  return (
+    <section role="dialog">
+      <main>{children}</main>
+      <footer>{footerButtons}</footer>
+    </section>
+  );
+});
+
+const ModalFooter: React.FC<ModalProps> = ({ children }) => (
+  <modalSlots.Portal>{children}</modalSlots.Portal>
+);
+
+const DeleteAccountForm = () => {
+  return (
+    <>
+      // inputs and other stuff
+      <ModalFooter>
+        <button>Cancel</button>
+        <button>Delete account</button>
+      </ModalFooter>
+    </>
+  );
+};
+
+const DeleteAccountDialog = () => (
+  <Modal>
+    <p>Delete this account?</p>
+    <DeleteAccountForm />
+  </Modal>
+);
+```
+
+Also if your modal is a wizzard - each step can provide it's own unique buttons only for that step
+
 ### General
 
 Treat this pattern as a way to abstract "UI" part of the components. Not every components needs to result
@@ -130,3 +174,40 @@ Treat this as a way to gather data from the tree into one stack
 This doesn't replace Node-portals. Portals are good when you are working with actual HTMLNode's that store their refs
 If you need to be 100% sure that EVERY component (see [Limitations](##Limitations)) renders 100% the same way but in specific HTMLNode -
 create context that provides ref to such container and use `React.createPortal` instead
+
+For example, a deeply nested component can render into a specific DOM node supplied by its page:
+
+```tsx
+const PortalTargetContext = React.createContext<HTMLElement | null>(null);
+
+const PortalTarget: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => {
+  const target = React.useContext(PortalTargetContext);
+  return target ? ReactDOM.createPortal(children, target) : null;
+};
+
+const DeeplyNestedComponent = () => {
+  return (
+    <PortalTarget>
+      <div>This renders inside the page's portal target.</div>
+    </PortalTarget>
+  );
+};
+
+const Page = () => {
+  const [target, setTarget] = React.useState<HTMLDivElement | null>(null);
+
+  return (
+    <PortalTargetContext.Provider value={target}>
+      <div ref={setTarget} />
+      <DeeplyNestedComponent />
+    </PortalTargetContext.Provider>
+  );
+};
+
+// or make this a builder for a specific component type, so different components can use it
+const createPortalTargetContext = () => {
+  return React.createContext<HTMLElement | null>(null);
+};
+```
